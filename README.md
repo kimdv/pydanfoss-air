@@ -4,6 +4,31 @@ Python module and client for Danfoss Air HRV systems.
 
 ## Usage
 
+### Identify one CCM over UDP
+
+```python
+from pydanfossair.identification import identify_ccm
+
+identity = identify_ccm("192.0.2.1", timeout=2.0)  # Replace with the CCM IPv4 address
+if identity.ccm_serial is not None:
+    # The serial identifies the CCM, independently of its IP address.
+    serial = identity.ccm_serial
+```
+
+This optional read sends one request to UDP port 30045 for division, brand,
+product and serial. Supply a unicast IPv4 address. The socket timeout defaults
+to two seconds and must be positive and finite. There are no retries.
+TCP commands work independently when UDP is blocked.
+
+Only division 7, brand 0 and product 514 have been verified on hardware.
+Both reply formats expose `ccm_product_code`. A standard six-byte reply
+has `ccm_serial=None` and cannot uniquely identify a device. An extended
+ten-byte reply provides the unsigned big-endian CCM serial.
+
+Invalid lengths, malformed headers, unsupported products and zero serials
+raise `ValueError`. Network errors propagate as `OSError`, including
+`socket.timeout`. The socket closes on success and failure.
+
 ### Read all commands
 
     python -m pydanfossair --host IP_ADDRESS
